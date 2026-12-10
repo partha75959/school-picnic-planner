@@ -1,11 +1,134 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183153"><title>Picnic Organiser Dashboard</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body><header class="site-header"><a class="brand" href="./"><span class="brand-mark">✦</span><span>Picnic Planner</span></a><span class="credit">made with curiosity by partha</span></header>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183153">
+  <title>Picnic Organiser Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+<header class="site-header">
+  <a class="brand" href="./">
+    <span class="brand-mark">✦</span>
+    <span>Picnic Planner</span>
+  </a>
+  <span class="credit">made with curiosity by partha</span>
+</header>
+
 <main class="admin-wrap">
-<section id="login-view" class="login-card"><span class="eyebrow">ORGANISER ACCESS</span><h1>Welcome back</h1><p class="muted">Sign in with the organiser account created in Supabase Authentication.</p><form id="login-form"><label class="field">Email<input id="email" type="email" required autocomplete="username"></label><label class="field">Password<input id="password" type="password" required autocomplete="current-password"></label><button class="btn primary" style="width:100%" type="submit">Sign in</button><div id="login-message" class="message"></div></form></section>
-<section id="dashboard-view" hidden><div class="admin-head"><div><span class="eyebrow">PICNIC CONTROL CENTRE</span><h1>Organiser dashboard</h1><p class="muted">Review registrations and compare everyone's availability.</p></div><div class="admin-actions"><button id="refresh" class="btn secondary">Refresh</button><button id="export" class="btn secondary">Export CSV</button><button id="logout" class="btn primary">Sign out</button></div></div>
-<div class="stats"><div class="stat"><span>Total responses</span><strong id="total">0</strong></div><div class="stat"><span>Menu votes</span><strong id="votes">0</strong></div><div class="stat"><span>Most available date</span><strong id="top-date" style="font-size:16px">—</strong></div></div>
-<div class="panel" style="margin:0 0 18px"><h3>Menu popularity</h3><div id="menu-summary" class="muted">Loading…</div></div>
-<div class="table-wrap"><table class="responses"><thead><tr><th>Name</th><th>Contact</th><th>Menu choices</th><th>Available dates</th><th>Cannot attend</th><th>Notes</th><th>Submitted</th></tr></thead><tbody id="response-rows"><tr><td colspan="7" class="empty">Loading responses…</td></tr></tbody></table></div>
-<div id="dashboard-message" class="message"></div></section></main>
-<script src="config.js"></script><script src="admin.js"></script></body></html>
+
+  <section id="login-view" class="login-card">
+    <span class="eyebrow">ORGANISER ACCESS</span>
+    <h1>Welcome back</h1>
+    <p class="muted">
+      Sign in with the organiser account created in Supabase Authentication.
+    </p>
+
+    <form id="login-form">
+      <label class="field">
+        Email
+        <input id="email" type="email" required autocomplete="username">
+      </label>
+
+      <label class="field">
+        Password
+        <input id="password" type="password" required autocomplete="current-password">
+      </label>
+
+      <button class="btn primary" style="width:100%" type="submit">
+        Sign in
+      </button>
+
+      <div id="login-message" class="message"></div>
+    </form>
+  </section>
+
+  <section id="dashboard-view" hidden>
+
+    <div class="admin-head">
+      <div>
+        <span class="eyebrow">PICNIC CONTROL CENTRE</span>
+        <h1>Organiser dashboard</h1>
+        <p class="muted">
+          Review registrations and compare everyone's availability.
+        </p>
+      </div>
+
+      <div class="admin-actions">
+        <button id="refresh" class="btn secondary">Refresh</button>
+        <button id="export" class="btn secondary">Export CSV</button>
+        <button id="logout" class="btn primary">Sign out</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span>Total responses</span>
+        <strong id="total">0</strong>
+      </div>
+
+      <div class="stat">
+        <span>Menu votes</span>
+        <strong id="votes">0</strong>
+      </div>
+
+      <div class="stat">
+        <span>Most available date</span>
+        <strong id="top-date" style="font-size:16px">—</strong>
+      </div>
+    </div>
+
+    <div class="panel" style="margin:0 0 18px">
+      <h3>Menu popularity</h3>
+      <div id="menu-summary" class="muted">Loading…</div>
+    </div>
+
+    <div class="panel" style="margin:0 0 18px">
+      <h3>Manage registrations</h3>
+      <p class="muted">
+        If someone submits a second response, you can remove their older
+        registration here. Check the name and submission date before deleting.
+      </p>
+      <p class="muted">
+        Deleting a registration is permanent.
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="responses">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Menu choices</th>
+            <th>Available dates</th>
+            <th>Cannot attend</th>
+            <th>Notes</th>
+            <th>Submitted</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="response-rows">
+          <tr>
+            <td colspan="8" class="empty">Loading responses…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="dashboard-message" class="message"></div>
+
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
