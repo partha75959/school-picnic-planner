@@ -2,15 +2,22 @@
 const cfg = window.PICNIC_CONFIG || {};
 
 const ready =
-  cfg.SUPABASE_URL &&
-  !cfg.SUPABASE_URL.includes("PASTE_") &&
-  cfg.SUPABASE_ANON_KEY &&
-  !cfg.SUPABASE_ANON_KEY.includes("PASTE_");
+  typeof cfg.SUPABASE_URL === "string" &&
+  cfg.SUPABASE_URL.startsWith("https://") &&
+  typeof cfg.SUPABASE_ANON_KEY === "string" &&
+  cfg.SUPABASE_ANON_KEY.length > 20;
 
 const client = ready
   ? window.supabase.createClient(
       cfg.SUPABASE_URL,
-      cfg.SUPABASE_ANON_KEY
+      cfg.SUPABASE_ANON_KEY,
+      {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: false
+        }
+      }
     )
   : null;
 
@@ -18,17 +25,35 @@ const $ = id => document.getElementById(id);
 
 function message(id, text, type = "error") {
   const el = $(id);
+  if (!el) return;
+
   el.textContent = text;
   el.className = "message show " + type;
 }
 
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function setDashboardVisible(visible) {
+  $("login-view").hidden = visible;
+  $("dashboard-view").hidden = !visible;
+}
+
+// CONFIGURATION CHECK
+
 if (!ready) {
   message(
     "login-message",
-    "Add your Supabase Project URL and Publishable key in config.js first."
+    "Supabase configuration is missing or invalid. Check config.js."
   );
 }
-
 
 // ORGANISER LOGIN
 
@@ -37,204 +62,204 @@ $("login-form").addEventListener("submit", async e => {
 
   if (!client) return;
 
-  const { error } = await client.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
+  const button = $("login-form").querySelector(
+    'button[type="submit"]'
+  );
 
-  if (error) {
-    let detail = error.message;
+  button.disabled = true;
+  button.textContent = "Signing in...";
 
-    if (/invalid login credentials/i.test(detail)) {
-      detail =
-        "Email or password is incorrect. Check the organiser account in Supabase Authentication → Users.";
+  $("login-message").textContent = "";
+
+  try {
+    const { error } = await client.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+
+    if (error) {
+      let detail = error.message;
+
+      if (/invalid login credentials/i.test(detail)) {
+        detail =
+          "Email or password is incorrect. Check the organiser account in Supabase Authentication → Users.";
+      }
+
+      if (/email not confirmed/i.test(detail)) {
+        detail =
+          "This organiser email is not confirmed. Check Supabase Authentication → Users.";
+      }
+
+      if (/network|fetch|timeout/i.test(detail)) {
+        detail =
+          "Connection problem. Check your internet connection and try again.";
+      }
+
+      message("login-message", detail);
     }
 
-    if (/email not confirmed/i.test(detail)) {
-      detail =
-        "This organiser email is not confirmed. In Supabase Authentication → Users, open the user and confirm the email.";
-    }
+    // Successful login is handled by onAuthStateChange.
 
-    message("login-message", detail);
-    return;
+  } catch (error) {
+    message(
+      "login-message",
+      "Login failed because of a connection problem. Please try again."
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign in";
   }
-
-  await showDashboard();
 });
-
-
-// SHOW DASHBOARD
-
-async function showDashboard() {
-  const {
-    data: { session }
-  } = await client.auth.getSession();
-
-  if (!session) {
-    $("login-view").hidden = false;
-    $("dashboard-view").hidden = true;
-    return;
-  }
-
-  $("login-view").hidden = true;
-  $("dashboard-view").hidden = false;
-
-  await loadResponses();
-}
-
 
 // LOAD ALL REGISTRATIONS
 
 async function loadResponses() {
+  if (!client) return;
+
   $("response-rows").innerHTML =
-    '<tr><td colspan="8" class="empty">Loading…</td></tr>';
+    '<tr><td colspan="8" class="empty">Loading...</td></tr>';
 
-  const { data, error } = await client
-    .from("picnic_responses")
-    .select("*")
-    .order("created_at", { ascending: false });
+  try {
+    const { data, error } = await client
+      .from("picnic_responses")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-  if (error) {
+    if (error) {
+      $("response-rows").innerHTML =
+        `<tr><td colspan="8" class="empty">${escapeHtml(error.message)}</td></tr>`;
+      return;
+    }
+
+    const rows = data || [];
+
+    $("total").textContent = rows.length;
+
+    const menuCounts = {};
+    const dateCounts = {};
+    let voteTotal = 0;
+
+    rows.forEach(r => {
+      (r.menu_preferences || []).forEach(m => {
+        menuCounts[m] = (menuCounts[m] || 0) + 1;
+        voteTotal++;
+      });
+
+      (r.preferred_dates || []).forEach(d => {
+        dateCounts[d] = (dateCounts[d] || 0) + 1;
+      });
+    });
+
+    $("votes").textContent = voteTotal;
+
+    const best = Object.entries(dateCounts)
+      .sort((a, b) => b[1] - a[1])[0];
+
+    $("top-date").textContent = best
+      ? `${formatDate(best[0])} (${best[1]})`
+      : "—";
+
+    $("menu-summary").innerHTML =
+      Object.entries(menuCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([m, n]) =>
+          `<span style="display:inline-block;background:#f1f5f8;padding:7px 10px;border-radius:8px;margin:4px">
+            ${escapeHtml(m)} · <b>${n}</b>
+          </span>`
+        )
+        .join("") || "No menu votes yet.";
+
+    $("response-rows").innerHTML = rows.length
+      ? rows.map(r => `
+          <tr>
+            <td><b>${escapeHtml(r.full_name)}</b></td>
+            <td>${escapeHtml(r.contact_number || "—")}</td>
+            <td>${escapeHtml((r.menu_preferences || []).join(", "))}</td>
+            <td>${escapeHtml((r.preferred_dates || []).map(formatDate).join(", "))}</td>
+            <td>${escapeHtml((r.unavailable_dates || []).map(formatDate).join(", "))}</td>
+            <td>${escapeHtml(r.notes || "—")}</td>
+            <td>
+              ${r.created_at
+                ? new Date(r.created_at).toLocaleString()
+                : "—"}
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn secondary delete-response"
+                data-id="${escapeHtml(r.id)}"
+                data-name="${escapeHtml(r.full_name || "this person")}"
+                style="color:#b42318;border-color:#f0b7b2"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        `).join("")
+      : '<tr><td colspan="8" class="empty">No registrations yet.</td></tr>';
+
+    window.picnicRows = rows;
+
+  } catch (error) {
     $("response-rows").innerHTML =
-      `<tr><td colspan="8" class="empty">${escapeHtml(error.message)}</td></tr>`;
-    return;
+      '<tr><td colspan="8" class="empty">Unable to load registrations. Please refresh.</td></tr>';
   }
-
-  const rows = data || [];
-
-  $("total").textContent = rows.length;
-
-  const menuCounts = {};
-  let voteTotal = 0;
-
-  const dateCounts = {};
-
-  rows.forEach(r => {
-    (r.menu_preferences || []).forEach(m => {
-      menuCounts[m] = (menuCounts[m] || 0) + 1;
-      voteTotal++;
-    });
-
-    (r.preferred_dates || []).forEach(d => {
-      dateCounts[d] = (dateCounts[d] || 0) + 1;
-    });
-  });
-
-  $("votes").textContent = voteTotal;
-
-  const best = Object.entries(dateCounts)
-    .sort((a, b) => b[1] - a[1])[0];
-
-  $("top-date").textContent = best
-    ? `${formatDate(best[0])} (${best[1]})`
-    : "—";
-
-  $("menu-summary").innerHTML =
-    Object.entries(menuCounts)
-      .sort((a, b) => b[1] - a[1])
-      .map(([m, n]) =>
-        `<span style="display:inline-block;background:#f1f5f8;padding:7px 10px;border-radius:8px;margin:4px">
-          ${escapeHtml(m)} · <b>${n}</b>
-        </span>`
-      )
-      .join("") || "No menu votes yet.";
-
-  // REGISTRATION TABLE WITH DELETE BUTTON
-
-  $("response-rows").innerHTML = rows.length
-    ? rows.map(r => `
-        <tr>
-          <td><b>${escapeHtml(r.full_name)}</b></td>
-
-          <td>${escapeHtml(r.contact_number || "—")}</td>
-
-          <td>
-            ${escapeHtml((r.menu_preferences || []).join(", "))}
-          </td>
-
-          <td>
-            ${escapeHtml((r.preferred_dates || []).map(formatDate).join(", "))}
-          </td>
-
-          <td>
-            ${escapeHtml((r.unavailable_dates || []).map(formatDate).join(", "))}
-          </td>
-
-          <td>${escapeHtml(r.notes || "—")}</td>
-
-          <td>
-            ${r.created_at
-              ? new Date(r.created_at).toLocaleString()
-              : "—"}
-          </td>
-
-          <td>
-            <button
-              type="button"
-              class="btn secondary delete-response"
-              data-id="${escapeHtml(r.id)}"
-              data-name="${escapeHtml(r.full_name || "this person")}"
-              style="color:#b42318;border-color:#f0b7b2"
-            >
-              Delete
-            </button>
-          </td>
-        </tr>
-      `).join("")
-    : '<tr><td colspan="8" class="empty">No registrations yet.</td></tr>';
-
-  window.picnicRows = rows;
 }
 
-
-// DELETE A REGISTRATION
+// DELETE REGISTRATION
 
 $("response-rows").addEventListener("click", async e => {
   const button = e.target.closest(".delete-response");
 
-  if (!button) return;
+  if (!button || !client) return;
 
   const id = button.dataset.id;
   const name = button.dataset.name;
 
   if (!id) return;
 
-  const confirmed = window.confirm(
+  if (!window.confirm(
     `Are you sure you want to permanently delete ${name}'s registration?\n\nThis cannot be undone.`
-  );
-
-  if (!confirmed) return;
+  )) return;
 
   button.disabled = true;
-  button.textContent = "Deleting…";
+  button.textContent = "Deleting...";
 
-  const { error } = await client
-    .from("picnic_responses")
-    .delete()
-    .eq("id", id);
+  try {
+    const { error } = await client
+      .from("picnic_responses")
+      .delete()
+      .eq("id", id);
 
-  if (error) {
+    if (error) {
+      button.disabled = false;
+      button.textContent = "Delete";
+
+      message(
+        "dashboard-message",
+        "Could not delete registration: " + error.message
+      );
+      return;
+    }
+
+    message(
+      "dashboard-message",
+      `${name}'s registration deleted successfully.`,
+      "success"
+    );
+
+    await loadResponses();
+
+  } catch (error) {
     button.disabled = false;
     button.textContent = "Delete";
 
     message(
       "dashboard-message",
-      "Could not delete this registration: " + error.message,
-      "error"
+      "Connection problem while deleting registration."
     );
-
-    return;
   }
-
-  message(
-    "dashboard-message",
-    `${name}'s registration has been deleted successfully.`,
-    "success"
-  );
-
-  await loadResponses();
 });
-
 
 // DATE FORMATTING
 
@@ -248,32 +273,33 @@ function formatDate(s) {
   );
 }
 
-
-// HTML SAFETY
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-
 // REFRESH BUTTON
 
 $("refresh").addEventListener("click", loadResponses);
 
-
 // SIGN OUT
 
 $("logout").addEventListener("click", async () => {
-  await client.auth.signOut();
-  showDashboard();
-});
+  if (!client) return;
 
+  const button = $("logout");
+  button.disabled = true;
+
+  try {
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      message("dashboard-message", error.message);
+    }
+  } catch (error) {
+    message(
+      "dashboard-message",
+      "Unable to sign out. Check your connection."
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // EXPORT CSV
 
@@ -305,30 +331,43 @@ $("export").addEventListener("click", () => {
     )
   ].join("\r\n");
 
-  const a = document.createElement("a");
-
-  a.href = URL.createObjectURL(
-    new Blob([csv], { type: "text/csv" })
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type: "text/csv;charset=utf-8" }
   );
 
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
   a.download = "picnic-registrations.csv";
   a.click();
 
-  URL.revokeObjectURL(a.href);
+  URL.revokeObjectURL(url);
 });
 
-
-// SESSION CHECK
+// AUTHENTICATION AND SESSION MANAGEMENT
 
 if (client) {
-  client.auth.onAuthStateChange((_event, session) => {
+  client.auth.onAuthStateChange((event, session) => {
+
     if (session) {
-      showDashboard();
+      setDashboardVisible(true);
+
+      if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+        // Run database requests outside the auth callback.
+        setTimeout(() => loadResponses(), 0);
+      }
+
     } else {
-      $("login-view").hidden = false;
-      $("dashboard-view").hidden = true;
+      setDashboardVisible(false);
+      window.picnicRows = [];
+
+      if (event === "SIGNED_OUT") {
+        $("login-form").reset();
+      }
     }
   });
-
-  showDashboard();
+} else {
+  setDashboardVisible(false);
 }
