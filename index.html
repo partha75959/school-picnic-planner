@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -11,7 +12,10 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="./"><span class="brand-mark">✦</span><span>Picnic Planner</span></a>
+    <a class="brand" href="./">
+      <span class="brand-mark">✦</span>
+      <span>Picnic Planner</span>
+    </a>
     <span class="credit">made with curiosity by partha</span>
   </header>
 
@@ -23,72 +27,216 @@
         <p>Old friends, good food and new memories. Tell us when you're free and what you'd love to eat.</p>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="sun"></div><div class="plate">🍽️</div><div class="spark s1">✦</div><div class="spark s2">✧</div>
+        <div class="sun"></div>
+        <div class="plate">🍽️</div>
+        <div class="spark s1">✦</div>
+        <div class="spark s2">✧</div>
       </div>
     </section>
 
+    <!-- PUBLIC DATE VOTING RESULTS -->
     <section class="panel results-panel" aria-labelledby="results-title">
       <div class="section-heading">
-        <div><span class="eyebrow">COMMUNITY DATE POLL</span><h2 id="results-title">Picnic date voting</h2></div>
+        <div>
+          <span class="eyebrow">COMMUNITY DATE POLL</span>
+          <h2 id="results-title">Picnic date voting</h2>
+        </div>
         <span class="live-label"><i></i> Live totals</span>
       </div>
-      <p class="helper">See how many friends are available on each date. Individual votes and personal details are private.</p>
+
+      <p class="helper">
+        See how many friends are available on each date.
+        Individual votes and personal details are private.
+      </p>
+
       <div id="vote-summary" class="vote-summary" aria-live="polite">
         <span class="vote-total">Loading responses…</span>
       </div>
+
       <div id="vote-results" class="vote-results">
         <p class="empty-results">Loading date results…</p>
       </div>
-      <p id="vote-updated" class="vote-updated">Results refresh automatically.</p>
+
+      <p id="vote-updated" class="vote-updated">
+        Results refresh automatically.
+      </p>
     </section>
 
+    <!-- REGISTRATION FORM -->
     <section class="panel form-panel">
       <div class="section-heading">
-        <div><span class="eyebrow">YOUR DETAILS</span><h2>Picnic registration</h2></div>
+        <div>
+          <span class="eyebrow">YOUR DETAILS</span>
+          <h2>Picnic registration</h2>
+        </div>
         <span class="required-note">* Required</span>
       </div>
+
       <form id="registration-form">
         <div class="field-grid">
-          <label class="field">Your full name <b>*</b>
-            <input id="full-name" name="full_name" autocomplete="name" maxlength="100" placeholder="e.g. Rahul Das" required>
+          <label class="field">
+            Your full name <b>*</b>
+            <input
+              id="full-name"
+              name="full_name"
+              autocomplete="name"
+              maxlength="100"
+              placeholder="e.g. Rahul Das"
+              required
+            >
           </label>
-          <label class="field">Contact number <b>*</b>
-            <input id="contact" name="contact_number" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="Enter your contact number" required>
+
+          <label class="field">
+            Contact number <b>*</b>
+            <input
+              id="contact"
+              name="contact_number"
+              type="tel"
+              autocomplete="tel"
+              inputmode="tel"
+              maxlength="30"
+              placeholder="Enter your contact number"
+              required
+            >
           </label>
         </div>
 
+        <!-- FOOD POLL: ONLY ONE MENU CAN BE SELECTED -->
         <div class="section-block">
-          <div class="section-heading compact"><div><span class="eyebrow">FOOD POLL</span><h3>Which menu would you prefer?</h3></div><span class="muted small">Select all you like</span></div>
+          <div class="section-heading compact">
+            <div>
+              <span class="eyebrow">FOOD POLL</span>
+              <h3>Which menu would you prefer?</h3>
+            </div>
+            <span class="muted small">Select only one</span>
+          </div>
+
           <div class="choice-grid" id="menu-options">
-            <label class="choice"><input type="checkbox" value="Fried rice and chilli chicken"><span class="choice-icon">🍚</span><span><strong>Fried rice &amp; chilli chicken</strong><small>Indo-Chinese favourite</small></span></label>
-            <label class="choice"><input type="checkbox" value="Chicken biryani"><span class="choice-icon">🍗</span><span><strong>Chicken biryani</strong><small>A classic favourite</small></span></label>
-            <label class="choice"><input type="checkbox" value="Alu biryani and chicken chaap"><span class="choice-icon">🥔🍖</span><span><strong>Alu biryani &amp; chicken chaap</strong><small>Served together as one menu</small></span></label>
-            <label class="choice"><input type="checkbox" value="Regular menu"><span class="choice-icon">🍛</span><span><strong>Regular menu</strong><small>Traditional picnic meal</small></span></label>
+
+            <label class="choice">
+              <input
+                type="radio"
+                name="menu_preference"
+                value="Fried rice and chilli chicken"
+                required
+              >
+              <span class="choice-icon">🍚</span>
+              <span>
+                <strong>Fried rice &amp; chilli chicken</strong>
+                <small>Indo-Chinese favourite</small>
+              </span>
+            </label>
+
+            <label class="choice">
+              <input
+                type="radio"
+                name="menu_preference"
+                value="Chicken biryani"
+              >
+              <span class="choice-icon">🍗</span>
+              <span>
+                <strong>Chicken biryani</strong>
+                <small>A classic favourite</small>
+              </span>
+            </label>
+
+            <label class="choice">
+              <input
+                type="radio"
+                name="menu_preference"
+                value="Alu biryani and chicken chaap"
+              >
+              <span class="choice-icon">🥔🍖</span>
+              <span>
+                <strong>Alu biryani &amp; chicken chaap</strong>
+                <small>Served together as one menu</small>
+              </span>
+            </label>
+
+            <label class="choice">
+              <input
+                type="radio"
+                name="menu_preference"
+                value="Regular menu"
+              >
+              <span class="choice-icon">🍛</span>
+              <span>
+                <strong>Regular menu</strong>
+                <small>Traditional picnic meal</small>
+              </span>
+            </label>
+
           </div>
         </div>
 
+        <!-- DATE POLL -->
         <div class="section-block">
-          <div class="section-heading compact"><div><span class="eyebrow">DATE POLL</span><h3>When are you available?</h3></div></div>
-          <p class="helper">Choose every date that works for you. Then mark dates you definitely cannot attend.</p>
-          <div class="calendar-legend"><span><i class="dot preferred"></i> Available</span><span><i class="dot unavailable"></i> Cannot attend</span></div>
+          <div class="section-heading compact">
+            <div>
+              <span class="eyebrow">DATE POLL</span>
+              <h3>When are you available?</h3>
+            </div>
+          </div>
+
+          <p class="helper">
+            Choose every date that works for you.
+            Then mark dates you definitely cannot attend.
+          </p>
+
+          <div class="calendar-legend">
+            <span><i class="dot preferred"></i> Available</span>
+            <span><i class="dot unavailable"></i> Cannot attend</span>
+          </div>
+
           <div class="calendar-grid" id="calendars"></div>
-          <p class="helper">You can leave dates unselected if you're unsure. A date cannot be marked as both available and unavailable.</p>
+
+          <p class="helper">
+            You can leave dates unselected if you're unsure.
+            A date cannot be marked as both available and unavailable.
+          </p>
         </div>
 
+        <!-- NOTES -->
         <div class="section-block">
-          <label class="field">Notes or suggestions <span class="muted">(optional)</span>
-            <textarea id="notes" rows="4" maxlength="1500" placeholder="Food requirements, suggestions, travel constraints, or anything else we should know..."></textarea>
+          <label class="field">
+            Notes or suggestions
+            <span class="muted">(optional)</span>
+            <textarea
+              id="notes"
+              rows="4"
+              maxlength="1500"
+              placeholder="Food requirements, suggestions, travel constraints, or anything else we should know..."
+            ></textarea>
           </label>
         </div>
+
+        <!-- SUBMIT -->
         <div class="form-footer">
-          <p class="privacy-note">Your response will be shared with the picnic organiser to plan the get-together.</p>
-          <button class="btn primary" id="submit-btn" type="submit">Submit my response <span>→</span></button>
+          <p class="privacy-note">
+            Your response will be shared with the picnic organiser
+            to plan the get-together.
+          </p>
+
+          <button class="btn primary" id="submit-btn" type="submit">
+            Submit my response <span>→</span>
+          </button>
         </div>
-        <div id="form-message" class="message" role="status" aria-live="polite"></div>
+
+        <div
+          id="form-message"
+          class="message"
+          role="status"
+          aria-live="polite"
+        ></div>
       </form>
     </section>
-    <footer><span>Made for old friends and new memories.</span><a href="admin.html">Organiser login</a></footer>
+
+    <footer>
+      <span>Made for old friends and new memories.</span>
+      <a href="admin.html">Organiser login</a>
+    </footer>
   </main>
+
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
